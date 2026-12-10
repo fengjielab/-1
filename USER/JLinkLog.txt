@@ -1,0 +1,59 @@
+T3BD8 000:009.830   SEGGER J-Link V6.70e Log File
+T3BD8 000:010.075   DLL Compiled: Apr 17 2020 17:55:05
+T3BD8 000:010.096   Logging started @ 2021-01-07 03:32
+T3BD8 000:010.120 JLINK_SetWarnOutHandler(...)
+T3BD8 000:010.142 - 0.031ms
+T3BD8 000:010.170 JLINK_OpenEx(...)
+T3BD8 000:012.071   Firmware: J-Link V9 compiled Jun  2 2222 22:22:22
+T3BD8 000:012.339   Decompressing FW timestamp took 183 us
+T3BD8 000:019.187   Hardware: V9.60
+T3BD8 000:019.256   S/N: 59611001
+T3BD8 000:019.284   OEM: SEGGER
+T3BD8 000:019.311   Feature(s): GDB, RDI, FlashBP, FlashDL, JFlash, RDDI
+T3BD8 000:020.534   TELNET listener socket opened on port 19021
+T3BD8 000:020.752   WEBSRV Starting webserver
+T3BD8 000:021.052   WEBSRV Webserver running on local port 19080
+T3BD8 000:021.087 - 10.926ms returns "O.K."
+T3BD8 000:021.129 JLINK_GetEmuCaps()
+T3BD8 000:021.150 - 0.031ms returns 0xB9FF7BBF
+T3BD8 000:021.176 JLINK_TIF_GetAvailable(...)
+T3BD8 000:021.352 - 0.210ms
+T3BD8 000:021.420 JLINK_SetErrorOutHandler(...)
+T3BD8 000:021.439 - 0.029ms
+T3BD8 000:021.513 JLINK_ExecCommand("ProjectFile = "E:\战舰\2，标准例程-库函数版本\实验1 跑马灯实验\USER\JLinkSettings.ini"", ...). 
+T3BD8 000:034.672 - 13.193ms returns 0x00
+T3BD8 000:039.855 JLINK_ExecCommand("Device = STM32F103ZE", ...). 
+T3BD8 000:047.058   Device "STM32F103ZE" selected.
+T3BD8 000:048.726 - 8.822ms returns 0x00
+T3BD8 000:048.780 JLINK_ExecCommand("DisableConnectionTimeout", ...). 
+T3BD8 000:048.814 - 0.013ms returns 0x01
+T3BD8 000:048.839 JLINK_GetHardwareVersion()
+T3BD8 000:048.857 - 0.028ms returns 0x17700
+T3BD8 000:048.881 JLINK_GetDLLVersion()  returns 67005
+T3BD8 000:048.915 JLINK_GetFirmwareString(...)
+T3BD8 000:048.937 - 0.031ms
+T3BD8 000:058.745 JLINK_GetDLLVersion()  returns 67005
+T3BD8 000:058.830 JLINK_GetCompileDateTime()
+T3BD8 000:058.848 - 0.027ms
+T3BD8 000:062.192 JLINK_GetFirmwareString(...)
+T3BD8 000:062.234 - 0.051ms
+T3BD8 000:065.227 JLINK_GetHardwareVersion()
+T3BD8 000:065.268 - 0.054ms returns 0x17700
+T3BD8 000:078.260 JLINK_TIF_Select(JLINKARM_TIF_SWD)
+T3BD8 000:078.815 - 0.590ms returns 0x00
+T3BD8 000:078.895 JLINK_SetSpeed(5000)
+T3BD8 000:078.977 - 0.103ms
+T3BD8 000:079.017 JLINK_GetId()
+T3BD8 000:713.329   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T3BD8 000:868.951   
+  ***** Error: 
+T3BD8 000:869.060   STM32: Connecting to CPU via connect under reset failed.
+T3BD8 001:102.611   STM32 (connect): Can not attach to CPU. Trying connect under reset.
+T3BD8 001:258.734   
+  ***** Error: 
+T3BD8 001:258.872   STM32: Connecting to CPU via connect under reset failed.
+T3BD8 001:309.651 - 1230.718ms   returns 0x00000000
+T3BD8 002:895.993 JLINK_Close()
+T3BD8 002:902.978 - 7.017ms
+T3BD8 002:903.022   
+T3BD8 002:903.043   Closed
