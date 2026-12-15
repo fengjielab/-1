@@ -1,0 +1,10 @@
+# Keil build output
+/OBJ/
+/USER/Listings/
+/USER/Objects/
+/USER/*-build.log
+
+# Local Keil and debugger output
+/USER/*.uvguix.*
+/USER/JLinkLog.txt
+/USER/EventRecorderStub.scvd

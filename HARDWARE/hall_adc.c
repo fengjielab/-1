@@ -1,8 +1,6 @@
 #include "hall_adc.h"
 
-//IN10	PC0     ADC1
-//IN11	PC1     ADC2
-//IN12	PC2     ADC3
+// YQ2: HALL_1_ADC, HALL_2_ADC, HALL_3_ADC -> DMA slots 0, 1, 2.
 
 uint16_t ADC1_ConvertedValue[3];  // ADC1 结果
 
@@ -17,11 +15,11 @@ void Hall_ADC1_Init(void)
     DMA_InitTypeDef  DMA_InitStructure;
 
     // 1. 开时钟
-    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA |RCC_APB2Periph_GPIOC | RCC_APB2Periph_ADC1, ENABLE);
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOC | RCC_APB2Periph_ADC1, ENABLE);
     RCC_AHBPeriphClockCmd(RCC_AHBPeriph_DMA1, ENABLE);
 
-    // 2. PC3 → ADC3 通道3
-    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0 | GPIO_Pin_1 | GPIO_Pin_2 ;
+    RCC_ADCCLKConfig(RCC_PCLK2_Div6);  // 12 MHz with 72 MHz PCLK2.
+    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_1 | GPIO_Pin_2 | GPIO_Pin_3;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AIN;
     GPIO_Init(GPIOC, &GPIO_InitStructure);	
 	
@@ -43,16 +41,16 @@ void Hall_ADC1_Init(void)
 
     // ===================== ADC1 配置 =====================
     ADC_InitStructure.ADC_Mode             = ADC_Mode_Independent;
-    ADC_InitStructure.ADC_ScanConvMode     = ENABLE;     // 单通道
+    ADC_InitStructure.ADC_ScanConvMode     = ENABLE;     // 三路霍尔
     ADC_InitStructure.ADC_ContinuousConvMode = ENABLE;    // 连续转换
     ADC_InitStructure.ADC_ExternalTrigConv = ADC_ExternalTrigConv_None;
     ADC_InitStructure.ADC_DataAlign        = ADC_DataAlign_Right;
     ADC_InitStructure.ADC_NbrOfChannel     = 3;
     ADC_Init(ADC1, &ADC_InitStructure);
 
-    ADC_RegularChannelConfig(ADC1, ADC_Channel_10, 1, ADC_SampleTime_239Cycles5);
-    ADC_RegularChannelConfig(ADC1, ADC_Channel_11, 2, ADC_SampleTime_239Cycles5);
-		ADC_RegularChannelConfig(ADC1, ADC_Channel_12, 3, ADC_SampleTime_239Cycles5);
+    ADC_RegularChannelConfig(ADC1, ADC_Channel_11, 1, ADC_SampleTime_239Cycles5);
+    ADC_RegularChannelConfig(ADC1, ADC_Channel_12, 2, ADC_SampleTime_239Cycles5);
+		ADC_RegularChannelConfig(ADC1, ADC_Channel_13, 3, ADC_SampleTime_239Cycles5);
 
 		
     ADC_DMACmd(ADC1, ENABLE);  // 开ADC DMA
