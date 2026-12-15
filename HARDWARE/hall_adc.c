@@ -2,11 +2,56 @@
 
 // YQ2: HALL_1_ADC, HALL_2_ADC, HALL_3_ADC -> DMA slots 0, 1, 2.
 
-uint16_t ADC1_ConvertedValue[3];  // ADC1 结果
+volatile uint16_t ADC1_ConvertedValue[3];  // ADC1 结果
 
 u16 adc_sensor_1=0;
 u16 adc_sensor_2=0;
 u16 adc_sensor_3=0;
+
+#define GUAN_ADC_INDEX        1U
+#define BASELINE_SAMPLES     32U
+#define STABLE_SAMPLES       20U   /* 200 ms at the 10 ms sampling interval. */
+
+volatile uint16_t guan_baseline_adc;
+volatile uint16_t guan_delta_adc;
+volatile uint8_t guan_target_mmhg;
+
+static uint8_t Guan_TargetFromDelta(uint16_t delta)
+{
+    if (delta >= 254U) return 150U;
+    if (delta >= 161U) return 90U;
+    if (delta >= 68U) return 30U;
+    return 0U;
+}
+
+void Hall_UpdateGuanPressure(void)
+{
+    static uint32_t baseline_sum;
+    static uint8_t baseline_count;
+    static uint8_t candidate;
+    static uint8_t stable_count;
+    uint16_t raw = ADC1_ConvertedValue[GUAN_ADC_INDEX];
+    uint8_t target;
+
+    /* Keep the head released during startup. */
+    if (baseline_count < BASELINE_SAMPLES)
+    {
+        baseline_sum += raw;
+        if (++baseline_count == BASELINE_SAMPLES)
+            guan_baseline_adc = (uint16_t)(baseline_sum / BASELINE_SAMPLES);
+        return;
+    }
+
+    guan_delta_adc = (raw < guan_baseline_adc) ? guan_baseline_adc - raw : 0U;
+    target = Guan_TargetFromDelta(guan_delta_adc);
+    if (target != candidate)
+    {
+        candidate = target;
+        stable_count = 0;
+    }
+    if (stable_count < STABLE_SAMPLES && ++stable_count == STABLE_SAMPLES)
+        guan_target_mmhg = candidate;
+}
 
 void Hall_ADC1_Init(void)
 {

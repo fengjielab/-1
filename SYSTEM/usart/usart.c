@@ -133,13 +133,13 @@ void USB_CMD(void)
             USB_count = USB_count % 500;
             USB_ntmp[USB_count] = USB_data;
 
-            if(USB_ntmp[USB_count - 1] == 0x0D && USB_ntmp[USB_count] == 0x0A)
+            if(USB_count >= 2 && USB_ntmp[USB_count - 1] == 0x0D && USB_ntmp[USB_count] == 0x0A)
             {
                 memset(USB_restr, 0, sizeof(USB_restr));
                 memcpy(USB_restr, &USB_ntmp[1], USB_count - 1);
                 	  
 
-                if(USB_ntmp[USB_count - 7] == 0xAA && USB_ntmp[USB_count - 6] == 0x55)
+                if(USB_count >= 8 && USB_ntmp[USB_count - 7] == 0xAA && USB_ntmp[USB_count - 6] == 0x55)
                 {							
 										if(USB_ntmp[USB_count - 5] == 0x01 && USB_ntmp[USB_count - 4] == 0x01)
 										{	
@@ -175,7 +175,7 @@ void USB_CMD(void)
 										}												
 								}
 	
-                if(USB_ntmp[USB_count - 10] == 0xAA && USB_ntmp[USB_count - 9] == 0x55)
+                if(USB_count >= 11 && USB_ntmp[USB_count - 10] == 0xAA && USB_ntmp[USB_count - 9] == 0x55)
                 {							
 										if(USB_ntmp[USB_count - 8] == 0x09)
 										{	
