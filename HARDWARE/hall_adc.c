@@ -8,15 +8,23 @@ u16 adc_sensor_1=0;
 u16 adc_sensor_2=0;
 u16 adc_sensor_3=0;
 
-#define GUAN_ADC_INDEX        1U
 #define BASELINE_SAMPLES     32U
 #define STABLE_SAMPLES       20U   /* 200 ms at the 10 ms sampling interval. */
 
-volatile uint16_t guan_baseline_adc;
-volatile uint16_t guan_delta_adc;
-volatile uint8_t guan_target_mmhg;
+typedef struct
+{
+    uint32_t baseline_sum;
+    uint8_t baseline_count;
+    uint8_t candidate;
+    uint8_t stable_count;
+} HallFilter;
 
-static uint8_t Guan_TargetFromDelta(uint16_t delta)
+static HallFilter cun_filter, guan_filter, chi_filter;
+volatile uint16_t cun_baseline_adc, guan_baseline_adc, chi_baseline_adc;
+volatile uint16_t cun_delta_adc, guan_delta_adc, chi_delta_adc;
+volatile uint8_t cun_target_mmhg, guan_target_mmhg, chi_target_mmhg;
+
+static uint8_t TargetFromDelta(uint16_t delta)
 {
     if (delta >= 254U) return 150U;
     if (delta >= 161U) return 90U;
@@ -24,33 +32,37 @@ static uint8_t Guan_TargetFromDelta(uint16_t delta)
     return 0U;
 }
 
-void Hall_UpdateGuanPressure(void)
+static void UpdatePressure(HallFilter *filter, uint16_t raw,
+                           volatile uint16_t *baseline, volatile uint16_t *delta,
+                           volatile uint8_t *pressure)
 {
-    static uint32_t baseline_sum;
-    static uint8_t baseline_count;
-    static uint8_t candidate;
-    static uint8_t stable_count;
-    uint16_t raw = ADC1_ConvertedValue[GUAN_ADC_INDEX];
     uint8_t target;
 
-    /* Keep the head released during startup. */
-    if (baseline_count < BASELINE_SAMPLES)
+    /* Keep all three heads released during startup. */
+    if (filter->baseline_count < BASELINE_SAMPLES)
     {
-        baseline_sum += raw;
-        if (++baseline_count == BASELINE_SAMPLES)
-            guan_baseline_adc = (uint16_t)(baseline_sum / BASELINE_SAMPLES);
+        filter->baseline_sum += raw;
+        if (++filter->baseline_count == BASELINE_SAMPLES)
+            *baseline = (uint16_t)(filter->baseline_sum / BASELINE_SAMPLES);
         return;
     }
 
-    guan_delta_adc = (raw < guan_baseline_adc) ? guan_baseline_adc - raw : 0U;
-    target = Guan_TargetFromDelta(guan_delta_adc);
-    if (target != candidate)
+    *delta = (raw < *baseline) ? *baseline - raw : 0U;
+    target = TargetFromDelta(*delta);
+    if (target != filter->candidate)
     {
-        candidate = target;
-        stable_count = 0;
+        filter->candidate = target;
+        filter->stable_count = 0;
     }
-    if (stable_count < STABLE_SAMPLES && ++stable_count == STABLE_SAMPLES)
-        guan_target_mmhg = candidate;
+    if (filter->stable_count < STABLE_SAMPLES && ++filter->stable_count == STABLE_SAMPLES)
+        *pressure = target;
+}
+
+void Hall_UpdatePressures(void)
+{
+    UpdatePressure(&cun_filter, ADC1_ConvertedValue[0], &cun_baseline_adc, &cun_delta_adc, &cun_target_mmhg);
+    UpdatePressure(&guan_filter, ADC1_ConvertedValue[1], &guan_baseline_adc, &guan_delta_adc, &guan_target_mmhg);
+    UpdatePressure(&chi_filter, ADC1_ConvertedValue[2], &chi_baseline_adc, &chi_delta_adc, &chi_target_mmhg);
 }
 
 void Hall_ADC1_Init(void)

@@ -21,7 +21,7 @@ u8 flag_resetMotor=0;
 u8 resetMotor_step=0;
 
 uint16_t dac_val;
-static u8 last_sent_guan;
+static u8 last_sent_cun, last_sent_guan, last_sent_chi;
 
  int main(void)
  {	
@@ -58,7 +58,7 @@ static u8 last_sent_guan;
         if(systick_key_scan_flag) //10ms
         {
             systick_key_scan_flag=0;
-            Hall_UpdateGuanPressure();
+            Hall_UpdatePressures();
 //            Key_left_Scan(0);	     
 						
         }
@@ -75,16 +75,19 @@ static u8 last_sent_guan;
 						 DAC2_Write(MAKEWORD(recv_guan_L,recv_guan_H)); 
 						 DAC3_Write(MAKEWORD(recv_chi_L,recv_chi_H)); 				
 
-            if (last_sent_guan != guan_target_mmhg)
+            if (last_sent_cun != cun_target_mmhg || last_sent_guan != guan_target_mmhg ||
+                last_sent_chi != chi_target_mmhg)
             {
+                last_sent_cun = cun_target_mmhg;
                 last_sent_guan = guan_target_mmhg;
-                if (last_sent_guan != 0)
-                    usb_send_pre_data(4, 0, last_sent_guan, 0);
+                last_sent_chi = chi_target_mmhg;
+                if (last_sent_cun || last_sent_guan || last_sent_chi)
+                    usb_send_pre_data(0x06, last_sent_cun, last_sent_guan, last_sent_chi);
             }
         }
         else
         {
-            last_sent_guan = 0;
+            last_sent_cun = last_sent_guan = last_sent_chi = 0;
         }
 
 				
