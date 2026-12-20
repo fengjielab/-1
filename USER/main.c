@@ -53,7 +53,7 @@ static u8 last_sent_cun, last_sent_guan, last_sent_chi;
 
     while(1)
     {
-			  USB_CMD();	
+			  USB_CMD();	f
 			
         if(systick_key_scan_flag) //10ms
         {
