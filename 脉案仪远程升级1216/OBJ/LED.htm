@@ -3,7 +3,7 @@
 <title>Static Call Graph - [..\OBJ\LED.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image ..\OBJ\LED.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Sun Dec 20 14:53:35 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060750: Last Updated: Sun Dec 20 15:35:35 2026
 <BR><P>
 <H3>Maximum Stack Usage =        164 bytes + Unknown(Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -779,7 +779,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[8b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DAC_SPI_Init
 </UL>
 
-<P><STRONG><a name="[10a]"></a>GPIO_ReadOutputDataBit</STRONG> (Thumb, 18 bytes, Stack size 0 bytes, stm32f10x_gpio.o(i.GPIO_ReadOutputDataBit))
+<P><STRONG><a name="[10b]"></a>GPIO_ReadOutputDataBit</STRONG> (Thumb, 18 bytes, Stack size 0 bytes, stm32f10x_gpio.o(i.GPIO_ReadOutputDataBit))
 <BR><BR>[Called By]<UL><LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
@@ -1479,7 +1479,7 @@ Global Symbols
 
 <P><STRONG><a name="[10f]"></a>USB_USART_SendData</STRONG> (Thumb, 42 bytes, Stack size 0 bytes, hw_config.o(i.USB_USART_SendData))
 <BR><BR>[Called By]<UL><LI><a href="#[e8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usb_send_version
-<LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usb_send_pre_data
+<LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usb_send_pre_data
 <LI><a href="#[105]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usb_send_prepare_ok
 <LI><a href="#[e9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usb_send_prepare_already
 </UL>
@@ -1633,10 +1633,10 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USB_CMD
 </UL>
 
-<P><STRONG><a name="[55]"></a>main</STRONG> (Thumb, 328 bytes, Stack size 0 bytes, main.o(i.main))
+<P><STRONG><a name="[55]"></a>main</STRONG> (Thumb, 246 bytes, Stack size 0 bytes, main.o(i.main))
 <BR><BR>[Stack]<UL><LI>Max Depth = 100<LI>Call Chain = main &rArr; uart_init &rArr; USART_Init &rArr; RCC_GetClocksFreq
 </UL>
-<BR>[Calls]<UL><LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usb_send_pre_data
+<BR>[Calls]<UL><LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usb_send_pre_data
 <LI><a href="#[108]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;uart_init
 <LI><a href="#[ef]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USB_Port_Set
 <LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USB_Interrupts_Config
@@ -1650,14 +1650,14 @@ Global Symbols
 <LI><a href="#[b5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;I2C1_Init
 <LI><a href="#[b3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Hall_UpdatePressures
 <LI><a href="#[a4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Hall_ADC1_Init
-<LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;GPIO_ReadOutputDataBit
+<LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;GPIO_ReadOutputDataBit
 <LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;Delay_ms
 <LI><a href="#[8b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DAC_SPI_Init
 <LI><a href="#[8a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DAC3_Write
 <LI><a href="#[89]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DAC2_Write
 <LI><a href="#[82]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DAC1_Write
 <LI><a href="#[76]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;DAC1_Init
-<LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;shifted_wave_mv
+<LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;shifted_wave_mv
 <LI><a href="#[9d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> entry9a.o(.ARM.Collect$$$$0000000B)
@@ -1676,7 +1676,7 @@ Global Symbols
 <BR>[Called By]<UL><LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 
-<P><STRONG><a name="[10c]"></a>usb_send_pre_data</STRONG> (Thumb, 76 bytes, Stack size 32 bytes, pulse_task.o(i.usb_send_pre_data))
+<P><STRONG><a name="[10a]"></a>usb_send_pre_data</STRONG> (Thumb, 76 bytes, Stack size 32 bytes, pulse_task.o(i.usb_send_pre_data))
 <BR><BR>[Stack]<UL><LI>Max Depth = 32<LI>Call Chain = usb_send_pre_data
 </UL>
 <BR>[Calls]<UL><LI><a href="#[10f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USB_USART_SendData
@@ -1711,7 +1711,7 @@ Global Symbols
 <H3>
 Local Symbols
 </H3>
-<P><STRONG><a name="[10b]"></a>shifted_wave_mv</STRONG> (Thumb, 30 bytes, Stack size 0 bytes, main.o(i.shifted_wave_mv))
+<P><STRONG><a name="[10c]"></a>shifted_wave_mv</STRONG> (Thumb, 30 bytes, Stack size 0 bytes, main.o(i.shifted_wave_mv))
 <BR><BR>[Called By]<UL><LI><a href="#[55]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
 

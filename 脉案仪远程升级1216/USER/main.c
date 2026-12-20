@@ -21,7 +21,6 @@ u8 flag_resetMotor=0;
 u8 resetMotor_step=0;
 
 uint16_t dac_val;
-static u8 last_sent_cun, last_sent_guan, last_sent_chi;
 
 #define WAVE_OFFSET_MV 600U
 #define DAC_FULL_SCALE_MV 3300U
@@ -70,6 +69,8 @@ static uint16_t shifted_wave_mv(uint16_t sample_mv)
         {
             systick_key_scan_flag=0;
             Hall_UpdatePressures();
+            if (enable_mode == 1 && device_mode == 0)
+                usb_send_pre_data(0x06, cun_target_mmhg, guan_target_mmhg, chi_target_mmhg);
 //            Key_left_Scan(0);	     
 						
         }
@@ -85,20 +86,6 @@ static uint16_t shifted_wave_mv(uint16_t sample_mv)
 						 DAC1_Write(shifted_wave_mv(MAKEWORD(recv_cun_L,recv_cun_H)));
 						 DAC2_Write(shifted_wave_mv(MAKEWORD(recv_guan_L,recv_guan_H))); 
 						 DAC3_Write(shifted_wave_mv(MAKEWORD(recv_chi_L,recv_chi_H)));
-
-            if (last_sent_cun != cun_target_mmhg || last_sent_guan != guan_target_mmhg ||
-                last_sent_chi != chi_target_mmhg)
-            {
-                last_sent_cun = cun_target_mmhg;
-                last_sent_guan = guan_target_mmhg;
-                last_sent_chi = chi_target_mmhg;
-                if (last_sent_cun || last_sent_guan || last_sent_chi)
-                    usb_send_pre_data(0x06, last_sent_cun, last_sent_guan, last_sent_chi);
-            }
-        }
-        else
-        {
-            last_sent_cun = last_sent_guan = last_sent_chi = 0;
         }
 
 				
