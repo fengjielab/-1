@@ -26,8 +26,10 @@ volatile uint8_t cun_target_mmhg, guan_target_mmhg, chi_target_mmhg;
 
 static uint8_t TargetFromDelta(uint16_t delta)
 {
-    if (delta >= 254U) return 150U;
+    if (delta >= 254U) return 120U;
+    if (delta >= 208U) return 105U;
     if (delta >= 161U) return 90U;
+    if (delta >= 115U) return 60U;
     if (delta >= 68U) return 30U;
     return 0U;
 }
