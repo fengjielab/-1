@@ -7,6 +7,7 @@
 
 void I2C1_Init(void);
 void MCP4725_WriteData(uint8_t addr, uint16_t data);
+int MCP4725_TryWriteData(uint8_t addr, uint16_t data);
 
 void DAC1_Init(void);
 void DAC1_SetValue(uint16_t value);

@@ -40,7 +40,7 @@ static void UpdatePressure(HallFilter *filter, uint16_t raw,
 {
     uint8_t target;
 
-    /* Keep all three heads released during startup. */
+    /* Keep all three heads released during remote session calibration. */
     if (filter->baseline_count < BASELINE_SAMPLES)
     {
         filter->baseline_sum += raw;
@@ -62,6 +62,9 @@ static void UpdatePressure(HallFilter *filter, uint16_t raw,
 
 void Hall_UpdatePressures(void)
 {
+    /* A pending tick may precede the first complete three-channel scan. */
+    if (DMA_GetFlagStatus(DMA1_FLAG_TC1) == RESET) return;
+
     UpdatePressure(&cun_filter, ADC1_ConvertedValue[0], &cun_baseline_adc, &cun_delta_adc, &cun_target_mmhg);
     UpdatePressure(&guan_filter, ADC1_ConvertedValue[1], &guan_baseline_adc, &guan_delta_adc, &guan_target_mmhg);
     UpdatePressure(&chi_filter, ADC1_ConvertedValue[2], &chi_baseline_adc, &chi_delta_adc, &chi_target_mmhg);
@@ -122,6 +125,20 @@ void Hall_ADC1_Init(void)
     while(ADC_GetCalibrationStatus(ADC1));
 
     ADC_SoftwareStartConvCmd(ADC1, ENABLE);
+}
+
+void Hall_ADC1_Stop(void)
+{
+    const HallFilter empty_filter = {0};
+
+    ADC_Cmd(ADC1, DISABLE);
+    ADC_DMACmd(ADC1, DISABLE);
+    DMA_Cmd(DMA1_Channel1, DISABLE);
+
+    cun_filter = guan_filter = chi_filter = empty_filter;
+    cun_baseline_adc = guan_baseline_adc = chi_baseline_adc = 0;
+    cun_delta_adc = guan_delta_adc = chi_delta_adc = 0;
+    cun_target_mmhg = guan_target_mmhg = chi_target_mmhg = 0;
 }
 
 void Get_adc_All(void)

@@ -32,46 +32,49 @@ void I2C1_Init(void)
 
 
 
-/**
-  * @brief  向指定地址的MCP4725写入12位DAC值
-  * @param  addr   器件7位地址（0x60或0x61）
-  * @param  data   12位DAC输出值（0~4095）
-  * @retval 无
-  */
-void MCP4725_WriteData(uint8_t addr, uint16_t data) {
-	
-    if(data > 3300) data = 3300;
-    data = (uint16_t)((uint32_t)data * 4095 / 3300);
-	
-    // 等待I2C总线空闲
-    while(I2C_GetFlagStatus(I2C1, I2C_FLAG_BUSY));
-
-    // 产生起始信号
-    I2C_GenerateSTART(I2C1, ENABLE);
-    // 等待EV5: 起始信号已发送
-    while(!I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_MODE_SELECT));
-
-    // 发送从机地址（写方向），7位地址左移1位
-    I2C_Send7bitAddress(I2C1, addr << 1, I2C_Direction_Transmitter);
-    // 等待EV6: 从机应答
-    while(!I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED));
-
-    // 第一字节：高4位为数据[11:8]，PD1:PD0 = 0:0 正常模式
-    uint8_t highByte = (data >> 8) & 0x0F;   // 仅保留D11..D8
-    I2C_SendData(I2C1, highByte);
-    // 等待字节发送完成
-    while(!I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_BYTE_TRANSMITTED));
-
-    // 第二字节：数据[7:0]
-    uint8_t lowByte = data & 0xFF;
-    I2C_SendData(I2C1, lowByte);
-    while(!I2C_CheckEvent(I2C1, I2C_EVENT_MASTER_BYTE_TRANSMITTED));
-
-    // 产生停止信号
-    I2C_GenerateSTOP(I2C1, ENABLE);
+/* The startup zero writes must finish even if a DAC does not acknowledge. */
+static int WaitForI2CEvent(uint32_t event)
+{
+    uint32_t polls = 20000U;
+    while (polls--)
+    {
+        if (I2C_CheckEvent(I2C1, event)) return 1;
+        if (I2C_GetFlagStatus(I2C1, I2C_FLAG_AF)) break;
+    }
+    return 0;
 }
 
+int MCP4725_TryWriteData(uint8_t addr, uint16_t data)
+{
+    uint32_t polls = 20000U;
+    int written = 0;
+    if (data > 3300U) data = 3300U;
+    data = (uint16_t)((uint32_t)data * 4095U / 3300U);
 
+    while (I2C_GetFlagStatus(I2C1, I2C_FLAG_BUSY))
+        if (--polls == 0) return 0;
+
+    I2C_GenerateSTART(I2C1, ENABLE);
+    if (!WaitForI2CEvent(I2C_EVENT_MASTER_MODE_SELECT)) goto stop;
+    I2C_Send7bitAddress(I2C1, addr << 1, I2C_Direction_Transmitter);
+    if (!WaitForI2CEvent(I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED)) goto stop;
+
+    I2C_SendData(I2C1, (uint8_t)(data >> 8));
+    if (!WaitForI2CEvent(I2C_EVENT_MASTER_BYTE_TRANSMITTED)) goto stop;
+    I2C_SendData(I2C1, (uint8_t)data);
+    written = WaitForI2CEvent(I2C_EVENT_MASTER_BYTE_TRANSMITTED);
+
+stop:
+    I2C_GenerateSTOP(I2C1, ENABLE);
+    I2C_ClearFlag(I2C1, I2C_FLAG_AF);
+    return written;
+}
+
+/* Mode changes wait for the bias DAC to accept the requested value. */
+void MCP4725_WriteData(uint8_t addr, uint16_t data)
+{
+    while (!MCP4725_TryWriteData(addr, data)) {}
+}
 
 //************************************************************************************************************************//
 /**

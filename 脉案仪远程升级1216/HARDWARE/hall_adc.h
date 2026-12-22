@@ -10,4 +10,5 @@ extern volatile uint8_t cun_target_mmhg, guan_target_mmhg, chi_target_mmhg;
 void Hall_UpdatePressures(void);
 
 void Hall_ADC1_Init(void);
+void Hall_ADC1_Stop(void);
 #endif
