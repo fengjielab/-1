@@ -1,0 +1,8 @@
+/Output/
+/Listings/
+/DebugConfig/
+F103Proj.uvguix.*
+*.bin
+*.hex
+*.o
+*.exe

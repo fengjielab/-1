@@ -1,0 +1,10 @@
+/Output/
+/Listing/
+*.TMP
+*.save-failed
+*.hex
+*.bin
+*.bin
+*.hex
+*.o
+*.exe
