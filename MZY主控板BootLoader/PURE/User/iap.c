@@ -4,6 +4,35 @@
 #include "usb_lib.h"
 #include "usb_pwr.h"
 
+/* YQ2 J2 pin 3: USART2 TX on PA2, 115200 8N1. */
+static void debug_uart_init(void)
+{
+    GPIO_InitTypeDef gpio;
+    USART_InitTypeDef uart;
+
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOA, ENABLE);
+    RCC_APB1PeriphClockCmd(RCC_APB1Periph_USART2, ENABLE);
+    gpio.GPIO_Pin = GPIO_Pin_2;
+    gpio.GPIO_Mode = GPIO_Mode_AF_PP;
+    gpio.GPIO_Speed = GPIO_Speed_50MHz;
+    GPIO_Init(GPIOA, &gpio);
+
+    USART_StructInit(&uart);
+    uart.USART_BaudRate = 115200;
+    uart.USART_Mode = USART_Mode_Tx;
+    USART_Init(USART2, &uart);
+    USART_Cmd(USART2, ENABLE);
+}
+
+static void debug_uart_write(const char *message)
+{
+    while (*message)
+    {
+        while (USART_GetFlagStatus(USART2, USART_FLAG_TXE) == RESET) {}
+        USART_SendData(USART2, (uint8_t)*message++);
+    }
+}
+
 /* ================= 简单延时(SysTick 轮询) ================= */
 
 static void delay_ms(uint32_t ms)
@@ -111,6 +140,8 @@ void bootloader_upgrade(void)
     Set_USBClock();
     USB_Interrupts_Config();
     USB_Init();
+    debug_uart_init();
+    debug_uart_write("BOOT WAIT 0x12\r\n");
 
     /* 2. 确定目标区(写不活跃的那个区) */
     function_block = flash_read_halfword(FLASH_FUNCTION_BLOCK);
@@ -216,6 +247,7 @@ void bootloader_upgrade(void)
 
                         if (cmd == CMD_START_UPGRADE)
                         {
+                            debug_uart_write("RX 0x12\r\n");
                             /* 大小(3字节) + CRC32(4字节) */
                             total_size   = ((uint32_t)frame[3] << 16) | ((uint32_t)frame[4] << 8) | frame[5];
                             expected_crc = ((uint32_t)frame[6] << 24) | ((uint32_t)frame[7] << 16) |
@@ -223,6 +255,7 @@ void bootloader_upgrade(void)
                             if (total_size == 0 || total_size > APP_SIZE)
                             {
                                 send_frame(CMD_ACK_START, UPGRADE_ERR_FLASH, 0, 0);
+                                debug_uart_write("TXQ 0x13 0x02 SIZE ERROR\r\n");
                             }
                             else
                             {
@@ -232,6 +265,7 @@ void bootloader_upgrade(void)
                                 crc        = 0xFFFFFFFF;
                                 data_mode  = 1;
                                 send_frame(CMD_ACK_START, UPGRADE_OK, 0, 0);
+                                debug_uart_write("TXQ 0x13 0x00 OK\r\n");
                             }
                         }
                         else if (cmd == CMD_END_UPGRADE)
