@@ -8,3 +8,15 @@
 /USER/*.uvguix.*
 /USER/JLinkLog.txt
 /USER/EventRecorderStub.scvd
+
+# Keil application builds and local debugger files
+/脉案仪远程升级版本号修改/OBJ_A/
+/脉案仪远程升级版本号修改/OBJ_A-build.log
+/脉案仪远程升级版本号修改/**/OBJ/*
+!/脉案仪远程升级版本号修改/**/OBJ/*.hex
+!/脉案仪远程升级版本号修改/**/OBJ/*.bin
+/脉案仪远程升级版本号修改/**/USER/Listings/
+/脉案仪远程升级版本号修改/**/USER/Objects/
+/脉案仪远程升级版本号修改/**/USER/JLinkLog.txt
+/脉案仪远程升级版本号修改/**/USER/*.uvguix.*
+/脉案仪远程升级版本号修改/**/USER/*-build.log
