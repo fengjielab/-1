@@ -27,6 +27,13 @@
 
 #define   zkVersion_str                "Pulse_detector_20260611"
 /*****************************************************/
+#define MODE_REMOTE 0U
+#define MODE_TEACH  1U
+
+void Device_Stop(uint8_t next_mode);
+void Device_StartRemote(void);
+void Device_StartTeaching(uint8_t number);
+
 extern u8 enable_mode;
 
 extern u8 device_mode;  //0 远程传输模式   1  教学模式
@@ -101,7 +108,3 @@ extern u8 resetMotor_step;
 
 
 #endif
-
-
-
-

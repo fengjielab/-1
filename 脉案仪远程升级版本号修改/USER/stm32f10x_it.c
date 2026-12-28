@@ -24,10 +24,10 @@
 /* Includes ------------------------------------------------------------------*/
 #include "stm32f10x_it.h" 
 
-extern uint32_t SysTick_Cnt;
-extern uint8_t systick_key_scan_flag;
-extern uint16_t systick_led_switch_flag;
-extern uint16_t systick_send_pre_flag;
+extern volatile uint32_t SysTick_Cnt;
+extern volatile uint8_t systick_key_scan_flag;
+extern volatile uint16_t systick_led_switch_flag;
+extern volatile uint16_t systick_send_pre_flag;
 
 void NMI_Handler(void)
 {

@@ -1,10 +1,10 @@
 #include "sys_tick.h"
 
-uint32_t SysTick_Cnt = 0;
+volatile uint32_t SysTick_Cnt = 0;
 
-uint8_t systick_key_scan_flag;
-uint16_t systick_led_switch_flag;
-uint16_t systick_send_pre_flag;
+volatile uint8_t systick_key_scan_flag;
+volatile uint16_t systick_led_switch_flag;
+volatile uint16_t systick_send_pre_flag;
 void SysTick_Init(void)
 {
     // ºËÐÄ£º72MHz / 1000 = 72000 ¡ú 1ms

@@ -186,38 +186,23 @@ void USB_CMD(void)
 
                 if(USB_count >= 8 && USB_ntmp[USB_count - 7] == 0xAA && USB_ntmp[USB_count - 6] == 0x55)
                 {							
-										if(USB_ntmp[USB_count - 5] == 0x01 && USB_ntmp[USB_count - 4] == 0x01)
-										{	
-                         printf("开启远程传输模式\r\n");
-											
-												 MCP4725_WriteData(MCP4725_ADDR_DAC1, 232);
-												 MCP4725_WriteData(MCP4725_ADDR_DAC2, 227);
-													
-												 DAC1_SetVoltage(0.225, 3.3);
-											
-											   device_mode=0;
-											   enable_mode=1;
-										}	
-										if(USB_ntmp[USB_count - 5] == 0x02 && USB_ntmp[USB_count - 4] == 0x01)
-										{	
-											   device_mode=1;
-											   tech_num=USB_ntmp[USB_count - 3];
-                         printf("开启教学模式：%d\r\n",tech_num);
-											
-										}	
-										if(USB_ntmp[USB_count - 5] == 0x05 && USB_ntmp[USB_count - 4] == 0x01)
-										{	
-												 MCP4725_WriteData(MCP4725_ADDR_DAC1, 0);
-												 MCP4725_WriteData(MCP4725_ADDR_DAC2, 0);
-													
-												 DAC1_SetVoltage(0, 3.3);
-											
-											   enable_mode=0;
-											   device_mode=0;
-											   tech_num=1;
-                         printf("停止\r\n");
-											
-										}
+                    if (USB_ntmp[USB_count - 5] == 0x01 && USB_ntmp[USB_count - 4] == 0x01)
+                    {
+                        Device_StartRemote();
+                        if (enable_mode && device_mode == MODE_REMOTE)
+                            printf("开启远程传输模式\r\n");
+                    }
+                    if (USB_ntmp[USB_count - 5] == 0x02 && USB_ntmp[USB_count - 4] == 0x01)
+                    {
+                        Device_StartTeaching(USB_ntmp[USB_count - 3]);
+                        if (enable_mode && device_mode == MODE_TEACH && tech_num == USB_ntmp[USB_count - 3])
+                            printf("开启教学模式：%d\r\n", tech_num);
+                    }
+                    if (USB_ntmp[USB_count - 5] == 0x05 && USB_ntmp[USB_count - 4] == 0x01)
+                    {
+                        Device_Stop(device_mode);
+                        printf("停止\r\n");
+                    }
 										if(USB_ntmp[USB_count - 5] ==0x17)
 										{
 											usb_send_version();
@@ -242,7 +227,7 @@ void USB_CMD(void)
 	
                 if(USB_count >= 11 && USB_ntmp[USB_count - 10] == 0xAA && USB_ntmp[USB_count - 9] == 0x55)
                 {							
-										if(USB_ntmp[USB_count - 8] == 0x09)
+										if(USB_ntmp[USB_count - 8] == 0x09 && enable_mode && device_mode == MODE_REMOTE)
 										{	
 												 recv_cun_H=USB_ntmp[USB_count - 7];
 												 recv_cun_L=USB_ntmp[USB_count - 6];

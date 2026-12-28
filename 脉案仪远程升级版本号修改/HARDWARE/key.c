@@ -1,91 +1,40 @@
 #include "key.h"
 
+/* YQ2 J9 pin 3 (WORK_MODE): a momentary switch to ground. */
+#define MODE_KEY_PORT GPIOD
+#define MODE_KEY_PIN  GPIO_Pin_4
+#define DEBOUNCE_SAMPLES 3U
 
+static uint8_t stable_pressed;
+static uint8_t changed_samples;
 
 void KEY_Init(void)
 {
-//    GPIO_InitTypeDef GPIO_InitStructure;
-    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOB | RCC_APB2Periph_GPIOC,ENABLE);
+    GPIO_InitTypeDef gpio;
+    RCC_APB2PeriphClockCmd(RCC_APB2Periph_GPIOD, ENABLE);
+    gpio.GPIO_Pin = MODE_KEY_PIN;
+    gpio.GPIO_Mode = GPIO_Mode_IPU;
+    gpio.GPIO_Speed = GPIO_Speed_2MHz;
+    GPIO_Init(MODE_KEY_PORT, &gpio);
 
-//	  GPIO_InitStructure.GPIO_Pin = GPIO_Pin_4 | GPIO_Pin_5 ;    //left   middle       
-//    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU;           
-//    GPIO_Init(GPIOC, &GPIO_InitStructure); 	
-//	  GPIO_InitStructure.GPIO_Pin = GPIO_Pin_0 ;                 //right    
-//    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU;           
-//    GPIO_Init(GPIOB, &GPIO_InitStructure); 	
+    /* Require a stable release before accepting the first press. */
+    stable_pressed = 1U;
+    changed_samples = 0U;
 }
 
-void Key_left_Scan(u8 mode)
+uint8_t ModeKey_Pressed10ms(void)
 {
-    static u8 key1_up = 1;
+    uint8_t pressed = (GPIO_ReadInputDataBit(MODE_KEY_PORT, MODE_KEY_PIN) == Bit_RESET);
 
-    if(mode)
+    if (pressed == stable_pressed)
     {
-        key1_up = 1;
+        changed_samples = 0U;
+        return 0U;
     }
+    if (++changed_samples < DEBOUNCE_SAMPLES)
+        return 0U;
 
-    if(key1_up && (FB_left_key == 0))
-    {
-        Delay_ms(20);
-        key1_up = 0;
-
-        if(FB_left_key == 0)
-        {    
-					  printf("×óÊÖ\r\n");
-
-        }
-    }
-    else if(FB_left_key == 1)
-    {
-        key1_up = 1;
-    }
-}
-void Key_middle_Scan(u8 mode)
-{
-    static u8 key2_up = 1;
-
-    if(mode)
-    {
-        key2_up = 1;
-    }
-
-    if(key2_up && (FB_middle_key == 0))
-    {
-        Delay_ms(20);
-        key2_up = 0;
-
-        if(FB_middle_key == 0)
-        {    
-	
-        }
-    }
-    else if(FB_middle_key == 1)
-    {
-        key2_up = 1;
-    }
-}
-void Key_right_Scan(u8 mode)
-{
-    static u8 key3_up = 1;
-
-    if(mode)
-    {
-        key3_up = 1;
-    }
-
-    if(key3_up && (FB_right_key == 0))
-    {
-        Delay_ms(20);
-        key3_up = 0;
-
-        if(FB_right_key == 0)
-        {   
-            printf("ÓÒÊÖ\r\n");					
-
-        }
-    }
-    else if(FB_right_key == 1)
-    {
-        key3_up = 1;
-    }
+    changed_samples = 0U;
+    stable_pressed = pressed;
+    return pressed;
 }
